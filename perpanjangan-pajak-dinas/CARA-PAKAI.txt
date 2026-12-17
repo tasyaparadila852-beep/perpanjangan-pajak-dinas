@@ -1,0 +1,59 @@
+PANDUAN SISTEM PERPANJANGAN PAJAK KENDARAAN DINAS - KAB. KUNINGAN (VERSI 4)
+
+A. INSTALASI BARU (Laragon)
+1. Ekstrak folder "perpanjangan-pajak-dinas" ke C:\laragon\www\
+2. Buka Laragon -> Start All.
+3. Import database.sql lewat phpMyAdmin / HeidiSQL.
+   PERINGATAN: file ini berisi DROP DATABASE. Jangan di-import ulang jika sudah ada data asli.
+4. Buka http://localhost/perpanjangan-pajak-dinas/
+
+B. AKUN AWAL (sandi 12345)
+   dinas / cilimus  -> Unit Pemakai (memilih kendaraan dari master, mengajukan permohonan)
+   petugas          -> Petugas BPKAD (verifikasi berkas, mencatat perpanjangan, laporan)
+   kasubbid         -> Kepala Sub Bidang (validasi & tanda tangan surat pengantar)
+   kabid            -> Kepala Bidang (tanda tangan surat perpanjangan STNK)
+   admin            -> Administrator (kelola akun, data kendaraan, log aktivitas, cadangan data)
+   Isi nama asli Kepala Bidang lewat Kelola Akun -> Ubah, dan NIP kedua pejabat.
+
+C. DATA KENDARAAN (MASTER)
+   Admin mengisi data kendaraan per unit lewat menu Data Kendaraan. Unit hanya bisa memilih
+   kendaraan dari daftar ini; merk, tahun, nomor rangka, dan nomor mesin terisi otomatis.
+   Kendaraan yang sudah pernah diajukan tidak bisa dihapus, hanya dinonaktifkan.
+   Untuk banyak kendaraan sekaligus, pakai menu "Impor Banyak Kendaraan (CSV)". Unduh contoh
+   formatnya dari halaman itu. Kolom: unit, no_polisi, merk, tahun, no_rangka, no_mesin.
+   Impor dibatalkan seluruhnya jika ada satu baris yang salah, dan daftar baris yang perlu
+   diperbaiki akan ditampilkan. Data kendaraan asli diminta dari BPKAD/unit pemilik.
+
+D. ALUR
+   1. Unit Pemakai memilih kendaraan, mengisi jatuh tempo, dan mengunggah STNK.
+   2. Petugas BPKAD memeriksa berkas -> Terverifikasi (atau Dikembalikan dengan alasan).
+   3. Kepala Sub Bidang menyetujui -> nomor surat pengantar dibuat otomatis
+      (contoh: 000.1.7.1 / 402 / Bid. Aset).
+   4. Petugas BPKAD mencatat perpanjangan (nomor STNK baru, pajak dibayar, masa berlaku)
+      -> dikirim ke Kepala Bidang.
+   5. Kepala Bidang menandatangani Surat Perpanjangan STNK -> selesai, bisa dicetak.
+   6. Petugas BPKAD menyusun laporan per periode dan menyimpan arsip.
+
+E. CETAK / PDF
+   Surat Pengantar dan Surat Perpanjangan STNK dibuka dari tabel, lalu tekan "Cetak / Simpan PDF".
+   Di komputer: pilih printer "Save as PDF". Di HP: menu Cetak -> Simpan sebagai PDF.
+
+F. MODE DEMO / PKL (satu perangkat)
+   Di config.php, DEMO_MODE = true: tombol pindah bagian tersedia tanpa login ulang.
+   WAJIB dikembalikan ke false untuk pemakaian sungguhan.
+
+G. PENGATURAN DI config.php
+   Alamat instansi, kode/format nomor surat, jabatan penandatangan (JABATAN_TTD untuk
+   Kepala Sub Bidang, JABATAN_KABID untuk Kepala Bidang), tujuan surat, dan
+   WAJIB_GANTI_SANDI (saat ini false: tidak ada paksaan ganti sandi awal).
+
+H. KEAMANAN YANG SUDAH ADA
+   Sandi ter-hash, blokir login setelah 5 kali gagal (15 menit), token CSRF di semua form,
+   hak akses per peran, sesi habis otomatis 30 menit, berkas unggahan hanya bisa dibuka
+   lewat aplikasi (wajib login) dan diperiksa isinya, log aktivitas, dan cadangan database.
+
+I. SEBELUM DIPAKAI DI SERVER SUNGGUHAN
+   - Buat user MySQL khusus (jangan root tanpa sandi) lalu isi di config.php.
+   - Pakai HTTPS (lihat contoh di .htaccess).
+   - Ganti sandi semua akun contoh, dan cadangkan database + folder uploads secara berkala.
+   - Pastikan DEMO_MODE = false.
